@@ -357,14 +357,15 @@ class OxPay_GiveWP_Gateway {
             }
         }
 
-        if ('' !== $webhook_secret) {
-            if ('' === $signature || '' === $timestamp) {
-                self::send_json(401, array('error' => 'Missing HMAC signature or timestamp'));
-            }
-            $expected = hash_hmac('sha256', $timestamp . '.' . $raw_body, $webhook_secret);
-            if (!hash_equals($expected, $signature)) {
-                self::send_json(401, array('error' => 'Invalid HMAC signature'));
-            }
+        if ('' === trim((string) $webhook_secret)) {
+            self::send_json(401, array('error' => 'Webhook secret is not configured'));
+        }
+        if ('' === $signature || '' === $timestamp) {
+            self::send_json(401, array('error' => 'Missing HMAC signature or timestamp'));
+        }
+        $expected = hash_hmac('sha256', $timestamp . '.' . $raw_body, $webhook_secret);
+        if (!hash_equals($expected, $signature)) {
+            self::send_json(401, array('error' => 'Invalid HMAC signature'));
         }
 
         $data = json_decode($raw_body, true);
